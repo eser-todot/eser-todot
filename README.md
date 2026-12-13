@@ -16,8 +16,8 @@ npm run preview    # הרצת הגרסה הבנויה: http://localhost:4173
 
 **א. GitHub Pages (מומלץ, קבוע):**
 1. יוצרים מאגר חדש ב־GitHub ומעלים אליו את כל התיקייה.
-2. במאגר: Settings ← Pages ← Source: **GitHub Actions**.
-3. כל דחיפה ל־`main` בונה ומפרסמת אוטומטית. הכתובת תהיה `https://<שם-משתמש>.github.io/<שם-המאגר>/`.
+2. במאגר: Settings ← Pages ← Source: **Deploy from a branch**, ענף `gh-pages`.
+3. כל דחיפה ל־`main` בונה ומעדכנת את ענף `gh-pages` אוטומטית. הכתובת תהיה `https://<שם-משתמש>.github.io/<שם-המאגר>/`.
 
 **ב. Netlify:** נרשמים ב־app.netlify.com, ואז Add new site ← Deploy manually וגוררים את תיקיית `dist`.
 
