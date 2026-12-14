@@ -7,6 +7,7 @@ import { todayKey } from './date';
 
 interface Ctx {
   ready: boolean;
+  error: string | null;
   today: string;
   day: Day;
   days: Day[]; // all days with at least one item, newest first
@@ -25,16 +26,23 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [days, setDays] = useState<Day[]>([]);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [ready, setReady] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const dayRef = useRef(day);
   dayRef.current = day;
 
   const reload = useCallback(async () => {
     const t = todayKey();
     setToday(t);
-    const [d, all, s] = await Promise.all([getDay(t), getAllDays(), getSettings()]);
-    setDay(d ?? emptyDay(t));
-    setDays(all.filter((x) => filledCount(x) > 0).sort((a, b) => b.date.localeCompare(a.date)));
-    setSettings(s);
+    try {
+      const [d, all, s] = await Promise.all([getDay(t), getAllDays(), getSettings()]);
+      setDay(d ?? emptyDay(t));
+      setDays(all.filter((x) => filledCount(x) > 0).sort((a, b) => b.date.localeCompare(a.date)));
+      setSettings(s);
+      setError(null);
+    } catch (e) {
+      console.error(e);
+      setError('לא הצלחנו לפתוח את האחסון במכשיר. ייתכן שהדפדפן במצב גלישה פרטית או שהאחסון מלא.');
+    }
     setReady(true);
   }, []);
 
@@ -84,8 +92,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ ready, today, day, days, settings, saveItem, closeDay, updateSettings, reload }),
-    [ready, today, day, days, settings, saveItem, closeDay, updateSettings, reload],
+    () => ({ ready, error, today, day, days, settings, saveItem, closeDay, updateSettings, reload }),
+    [ready, error, today, day, days, settings, saveItem, closeDay, updateSettings, reload],
   );
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

@@ -7,6 +7,7 @@ export type Route =
   | { name: 'journal' }
   | { name: 'day'; date: string }
   | { name: 'settings' }
+  | { name: 'prayers' }
   | { name: 'prayer'; id: string };
 
 export function parse(hash: string): Route {
@@ -20,6 +21,7 @@ export function parse(hash: string): Route {
     case 'journal': return { name: 'journal' };
     case 'day': return p[1] ? { name: 'day', date: p[1] } : { name: 'journal' };
     case 'settings': return { name: 'settings' };
+    case 'prayers': return { name: 'prayers' };
     case 'prayer': return { name: 'prayer', id: p[1] ?? 'mizmor' };
     default: return { name: 'home' };
   }

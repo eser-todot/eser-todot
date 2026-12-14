@@ -3,13 +3,16 @@ import { DAY_START_HOUR, keyOf, todayKey } from './date';
 import { SLOTS, getDay, getSettings, putSettings } from './db';
 
 export const REMINDER_TAG = 'daily-reminder';
-export const REMINDER_TITLE = 'עשר תודות לה׳';
+export const REMINDER_TITLE = 'עשר תודות';
 export const REMINDER_BODIES = [
   'הגיע הזמן לעצור לרגע ולהודות על עשר הטובות של היום.',
   'עשר דקות לעצמך ולה׳. התודות שלך מחכות לך.',
-  'היום הזה היה מלא בטובות. בואו נזכור אותן יחד.',
-  'רגע של שקט והודיה לפני סוף היום.',
+  'מה היה טוב היום? רגע של שקט לפני סוף היום.',
+  'עוצרים. מתבוננים. מודים.',
 ];
+
+export const pickBody = (choice: number) =>
+  choice >= 0 && choice < REMINDER_BODIES.length ? REMINDER_BODIES[choice] : REMINDER_BODIES[Math.floor(Math.random() * REMINDER_BODIES.length)];
 
 /** The moment the reminder is due for a given logical day. */
 export function reminderMoment(dayKey: string, time: string) {
@@ -43,7 +46,7 @@ export async function claimReminderIfDue(now = new Date()): Promise<string | nul
   const day = await getDay(k);
   if (day && day.items.filter(Boolean).length >= SLOTS) return null; // already done tonight
   await putSettings({ ...s, lastReminderDate: k });
-  return REMINDER_BODIES[Math.floor(Math.random() * REMINDER_BODIES.length)];
+  return pickBody(s.reminderMessage ?? 0);
 }
 
 export function notificationOptions(body: string, base: string): NotificationOptions {

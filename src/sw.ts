@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import { precacheAndRoute, cleanupOutdatedCaches } from 'workbox-precaching';
-import { claimReminderIfDue, notificationOptions, REMINDER_TAG, REMINDER_TITLE } from './lib/reminder-core';
+import { claimReminderIfDue, notificationOptions, pickBody, REMINDER_TAG, REMINDER_TITLE } from './lib/reminder-core';
+import { getSettings } from './lib/db';
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Array<{ url: string; revision: string | null }> };
 
@@ -26,7 +27,7 @@ self.addEventListener('periodicsync', (e: Event) => {
 self.addEventListener('message', (e) => {
   if (e.data?.type === 'CHECK_REMINDER') e.waitUntil(maybeNotify());
   if (e.data?.type === 'TEST_REMINDER') {
-    e.waitUntil(self.registration.showNotification(REMINDER_TITLE, notificationOptions('כך תיראה התזכורת היומית שלך. 🤍', base)));
+    e.waitUntil(getSettings().then((st) => self.registration.showNotification(REMINDER_TITLE, notificationOptions(pickBody(st.reminderMessage ?? 0), base))));
   }
 });
 

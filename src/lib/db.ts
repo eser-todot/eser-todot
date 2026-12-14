@@ -26,12 +26,14 @@ export interface Settings {
   reminderTime: string; // "HH:MM"
   lastReminderDate?: string; // day key of last reminder shown
   fontScale: number; // prayer reader
+  reminderMessage: number; // index into REMINDER_BODIES, -1 = rotate
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   reminderEnabled: false,
   reminderTime: '21:00',
   fontScale: 1,
+  reminderMessage: 0,
 };
 
 const DB_NAME = 'eser-todot';

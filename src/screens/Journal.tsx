@@ -1,94 +1,175 @@
-import { useMemo } from 'react';
-import { useData, computeStats } from '../lib/store';
-import { SLOTS, filledCount } from '../lib/db';
+import { useDeferredValue, useMemo, useState, type ReactNode } from 'react';
+import { useData } from '../lib/store';
+import { type Day, type Gratitude, SLOTS, filledCount } from '../lib/db';
 import { go } from '../lib/router';
-import { gregorianShort, hebrewDate, monthLabel } from '../lib/date';
-import { BottomNav, CheckCircle, ListLink, Ornament } from '../components/ui';
-import { IconBook } from '../components/icons';
+import { gregorianShort, hebrewDate, monthLabel, parseKey } from '../lib/date';
+import { AudioPlayer, EmptyState, Page, PageTitle, TenMarks, two } from '../components/ui';
+import { IconChevron, IconClose, IconMic, IconSearch } from '../components/icons';
+
+type Filter = 'all' | 'text' | 'audio';
+const FILTERS: { id: Filter; label: string }[] = [
+  { id: 'all', label: 'כל ההודיות' },
+  { id: 'text', label: 'כתובות' },
+  { id: 'audio', label: 'קוליות' },
+];
+
+const strip = (s: string) => s.replace(/[֑-ׇ]/g, '').toLowerCase();
+
+function Highlight({ text, q }: { text: string; q: string }) {
+  if (!q) return <>{text}</>;
+  const out: ReactNode[] = [];
+  const hay = strip(text);
+  const needle = strip(q);
+  let i = 0;
+  let k = 0;
+  while (needle && (k = hay.indexOf(needle, i)) !== -1) {
+    out.push(text.slice(i, k), <mark key={k} className="bg-gold/20 text-charcoal">{text.slice(k, k + needle.length)}</mark>);
+    i = k + needle.length;
+  }
+  out.push(text.slice(i));
+  return <>{out}</>;
+}
 
 export default function Journal() {
   const { days, today } = useData();
-  const stats = useMemo(() => computeStats(days, today), [days, today]);
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<Filter>('all');
+  const q = useDeferredValue(query.trim());
 
-  const groups = useMemo(() => {
-    const m = new Map<string, typeof days>();
-    for (const d of days) {
-      const k = d.date.slice(0, 7);
-      m.set(k, [...(m.get(k) ?? []), d]);
-    }
-    return [...m.entries()];
+  const evenings = days.length;
+  const moments = days.reduce((n, d) => n + filledCount(d), 0);
+  const searching = q !== '' || filter !== 'all';
+
+  const results = useMemo(() => {
+    if (!searching) return [];
+    const needle = strip(q);
+    const out: { day: Day; i: number; it: Gratitude }[] = [];
+    for (const d of days)
+      d.items.forEach((it, i) => {
+        if (!it) return;
+        if (filter !== 'all' && it.kind !== filter) return;
+        if (needle && (it.kind !== 'text' || !strip(it.text).includes(needle))) return;
+        out.push({ day: d, i, it });
+      });
+    return out;
+  }, [days, q, filter, searching]);
+
+  const months = useMemo(() => {
+    const m = new Map<string, Day[]>();
+    for (const d of days) m.set(d.date.slice(0, 7), [...(m.get(d.date.slice(0, 7)) ?? []), d]);
+    return [...m.values()];
   }, [days]);
 
+  if (days.length === 0) {
+    return (
+      <Page tab="journal">
+        <PageTitle title="יומן ההודיה שלי" />
+        <EmptyState title="היומן שלך מחכה לערב הראשון" body="כל הודיה שתשמרו תופיע כאן, יום אחרי יום, כמו דפים ביומן אישי."
+          action={<button className="btn-primary" onClick={() => go('flow/1')}>מתחילים להודות</button>} />
+      </Page>
+    );
+  }
+
   return (
-    <div className="pb-28">
-      <main className="mx-auto max-w-xl px-5 pt-[max(env(safe-area-inset-top),20px)]">
-        <header className="animate-fade-up pt-6 text-center">
-          <h1 className="font-serif text-[34px] text-ink">יומן התודות שלי</h1>
-          <Ornament className="mt-4" />
-        </header>
+    <Page tab="journal">
+      <PageTitle title="יומן ההודיה שלי" />
 
-        <section className="animate-fade-up mt-6 grid grid-cols-3 gap-3 [animation-delay:100ms]">
-          <Stat value={stats.completeDays} label="ימים של עשר תודות" />
-          <Stat value={stats.total} label="תודות בסך הכול" />
-          <Stat value={stats.streak} label={stats.streak === 1 ? 'יום ברצף' : 'ימים ברצף'} accent />
+      <section className="animate-enter mt-6 flex items-stretch gap-6" aria-label="סיכום">
+        <Stat n={evenings} label={evenings === 1 ? 'ערב של הודיה' : 'ערבים של הודיה'} />
+        <span className="w-px bg-line" />
+        <Stat n={moments} label={moments === 1 ? 'רגע של התבוננות' : 'רגעים של התבוננות'} />
+      </section>
+
+      <div className="sticky top-0 z-10 -mx-6 mt-8 bg-ivory px-6 pb-2 pt-safe">
+        <label className="flex items-center gap-3 border-b border-line py-3 focus-within:border-gold">
+          <IconSearch size={20} className="text-muted" />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="חיפוש בתודות"
+            className="w-full bg-transparent text-body placeholder:text-faint focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
+          {query && <button className="icon-btn -my-2 h-9 w-9" onClick={() => setQuery('')} aria-label="ניקוי החיפוש"><IconClose size={18} /></button>}
+        </label>
+        <div className="mt-2 flex gap-5" role="radiogroup" aria-label="סינון">
+          {FILTERS.map((f) => (
+            <button key={f.id} role="radio" aria-checked={filter === f.id} onClick={() => setFilter(f.id)}
+              className={`relative py-2 text-caption transition-colors ${filter === f.id ? 'font-medium text-charcoal' : 'text-muted'}`}>
+              {f.label}
+              <span className={`absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-gold transition-opacity ${filter === f.id ? 'opacity-100' : 'opacity-0'}`} />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {searching ? (
+        <section className="animate-fade mt-4" aria-live="polite">
+          <p className="text-micro text-muted">{results.length === 0 ? '' : results.length === 1 ? 'נמצאה הודיה אחת' : `נמצאו ${results.length} הודיות`}</p>
+          {results.length === 0 ? (
+            <EmptyState title="לא נמצאו הודיות" body={q ? `אין הודיות שמכילות „${q}”.` : 'אין עדיין הודיות מהסוג הזה.'} />
+          ) : (
+            <ul>
+              {results.slice(0, 200).map(({ day, i, it }) => (
+                <li key={day.date + i} className="border-b border-line py-5 last:border-b-0">
+                  <button className="mb-2 flex w-full items-baseline justify-between text-start" onClick={() => go('day/' + day.date)}>
+                    <span className="eyebrow">{day.date === today ? 'היום' : gregorianShort(day.date)} · הודיה {two(i + 1)}</span>
+                    <IconChevron size={16} className="text-faint" />
+                  </button>
+                  {it.kind === 'text'
+                    ? <p className="font-serif text-body-lg text-charcoal"><Highlight text={it.text} q={q} /></p>
+                    : <AudioPlayer audioId={it.audioId} durationMs={it.durationMs} />}
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
-        <p className="animate-fade-up mt-4 text-center font-serif text-[16px] text-ink-soft [animation-delay:150ms]">
-          {stats.total === 0
-            ? 'כאן יתמלא היומן שלך, יום אחרי יום.'
-            : stats.streak >= 2
-              ? `איזה יופי — ${stats.streak} ערבים רצופים של הודיה.`
-              : 'כל יום הוא הזדמנות חדשה להודות. כל תודה נחשבת.'}
-        </p>
+      ) : (
+        months.map((list) => (
+          <section key={list[0].date.slice(0, 7)} className="mt-8" aria-label={monthLabel(list[0].date)}>
+            <h2 className="mb-1 text-heading font-light text-charcoal">{monthLabel(list[0].date)}</h2>
+            <ul>
+              {list.map((d) => <DayRow key={d.date} day={d} isToday={d.date === today} />)}
+            </ul>
+          </section>
+        ))
+      )}
+    </Page>
+  );
+}
 
-        {groups.length === 0 ? (
-          <div className="card mt-8 flex flex-col items-center gap-4 px-6 py-10 text-center">
-            <span className="grid h-14 w-14 place-items-center rounded-full bg-gold-300/25 text-gold-600"><IconBook /></span>
-            <p className="text-ink-soft">עדיין אין כאן תודות שמורות.</p>
-            <button className="btn-primary" onClick={() => go('flow/1')}>מתחילים להודות</button>
-          </div>
-        ) : (
-          groups.map(([month, list]) => (
-            <section key={month} className="mt-8">
-              <h2 className="label mb-3 px-1">{monthLabel(list[0].date)}</h2>
-              <div className="card divide-y divide-sand-200/70 px-4">
-                {list.map((d) => {
-                  const n = filledCount(d);
-                  const full = n === SLOTS;
-                  return (
-                    <div key={d.date} className="py-3.5">
-                      <ListLink onClick={() => go('day/' + d.date)}>
-                        <span className="flex items-center gap-3">
-                          {full ? <CheckCircle size={34} /> : (
-                            <span className="grid h-[34px] w-[34px] place-items-center rounded-full bg-sand-100 font-serif text-[15px] text-ink-soft ring-1 ring-sand-200">{n}</span>
-                          )}
-                          <span>
-                            <span className="block font-semibold text-ink">
-                              {d.date === today ? 'היום' : gregorianShort(d.date)}
-                            </span>
-                            <span className="block text-[13px] text-ink-faint">
-                              {hebrewDate(d.date)} · {full ? 'עשר תודות' : `${n} מתוך 10 תודות`}
-                            </span>
-                          </span>
-                        </span>
-                      </ListLink>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          ))
-        )}
-      </main>
-      <BottomNav active="journal" />
+function Stat({ n, label }: { n: number; label: string }) {
+  return (
+    <div>
+      <div className="text-[2.5rem] font-light leading-none tabular-nums text-charcoal">{n}</div>
+      <div className="mt-2 text-caption text-muted">{label}</div>
     </div>
   );
 }
 
-function Stat({ value, label, accent }: { value: number; label: string; accent?: boolean }) {
+function DayRow({ day, isToday }: { day: Day; isToday: boolean }) {
+  const n = filledCount(day);
+  const first = day.items.find((x): x is Extract<Gratitude, { kind: 'text' }> => x?.kind === 'text');
+  const voices = day.items.filter((x) => x?.kind === 'audio').length;
+  const date = parseKey(day.date);
   return (
-    <div className="card px-2 py-4 text-center">
-      <div className={`font-serif text-[32px] leading-none ${accent ? 'text-gold-500' : 'text-ink'}`}>{value}</div>
-      <div className="mt-2 text-[12.5px] leading-tight text-ink-faint">{label}</div>
-    </div>
+    <li className="border-b border-line last:border-b-0">
+      <button onClick={() => go('day/' + day.date)} className="flex w-full items-start gap-5 py-5 text-start">
+        <div className="w-10 shrink-0 text-center">
+          <div className="text-[1.75rem] font-light leading-none tabular-nums text-charcoal">{date.getDate()}</div>
+          <div className="mt-1.5 text-micro text-muted">{new Intl.DateTimeFormat('he-IL', { weekday: 'short' }).format(date)}</div>
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-3">
+            <span className="text-micro text-muted">{isToday ? 'היום · ' : ''}{hebrewDate(day.date)}</span>
+          </div>
+          {first ? (
+            <p className="mt-1 line-clamp-2 font-serif text-body-lg text-charcoal">{first.text}</p>
+          ) : (
+            <p className="mt-1 inline-flex items-center gap-2 text-body text-muted"><IconMic size={16} className="text-gold" /> הודיות קוליות</p>
+          )}
+          <div className="mt-3 flex items-center gap-3">
+            <TenMarks filled={day.items.map(Boolean)} />
+            <span className="text-micro tabular-nums text-muted">{n === SLOTS ? 'הושלם' : `${n} / 10`}{voices ? ` · ${voices} קוליות` : ''}</span>
+          </div>
+        </div>
+        <IconChevron size={18} className="mt-2 shrink-0 text-faint" />
+      </button>
+    </li>
   );
 }

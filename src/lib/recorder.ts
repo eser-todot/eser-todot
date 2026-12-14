@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 export type RecState = 'idle' | 'requesting' | 'recording' | 'recorded' | 'error';
-
 const MAX_MS = 5 * 60 * 1000;
 
 function pickMime() {
@@ -17,27 +16,31 @@ export function useRecorder() {
   const [state, setState] = useState<RecState>('idle');
   const [error, setError] = useState('');
   const [elapsed, setElapsed] = useState(0);
-  const [level, setLevel] = useState(0);
   const [blob, setBlob] = useState<Blob | null>(null);
   const [duration, setDuration] = useState(0);
+  /** Live analyser for the waveform; read directly by the canvas, no React re-renders per frame. */
+  const analyser = useRef<AnalyserNode | null>(null);
   const rec = useRef<MediaRecorder | null>(null);
   const stream = useRef<MediaStream | null>(null);
   const chunks = useRef<Blob[]>([]);
   const startedAt = useRef(0);
-  const raf = useRef(0);
-  const audioCtx = useRef<AudioContext | null>(null);
+  const tick = useRef<number | undefined>(undefined);
+  const ctx = useRef<AudioContext | null>(null);
 
   const cleanup = useCallback(() => {
-    cancelAnimationFrame(raf.current);
+    clearInterval(tick.current);
     stream.current?.getTracks().forEach((t) => t.stop());
     stream.current = null;
-    audioCtx.current?.close().catch(() => {});
-    audioCtx.current = null;
-    setLevel(0);
+    ctx.current?.close().catch(() => {});
+    ctx.current = null;
+    analyser.current = null;
   }, []);
 
   useEffect(() => () => {
-    if (rec.current && rec.current.state !== 'inactive') rec.current.stop();
+    if (rec.current && rec.current.state !== 'inactive') {
+      rec.current.onstop = null;
+      rec.current.stop();
+    }
     cleanup();
   }, [cleanup]);
 
@@ -69,30 +72,24 @@ export function useRecorder() {
         setDuration(d);
         setState('recorded');
       };
-      // Live level meter for a gentle visual response to the voice.
       try {
-        const ctx = new AudioContext();
-        audioCtx.current = ctx;
-        const an = ctx.createAnalyser();
-        an.fftSize = 256;
-        ctx.createMediaStreamSource(s).connect(an);
-        const buf = new Uint8Array(an.frequencyBinCount);
-        const tick = () => {
-          an.getByteTimeDomainData(buf);
-          let sum = 0;
-          for (const v of buf) sum += ((v - 128) / 128) ** 2;
-          setLevel(Math.min(1, Math.sqrt(sum / buf.length) * 4));
-          const el = Date.now() - startedAt.current;
-          setElapsed(el);
-          if (el >= MAX_MS) r.stop();
-          raf.current = requestAnimationFrame(tick);
-        };
-        raf.current = requestAnimationFrame(tick);
+        const ac = new AudioContext();
+        ctx.current = ac;
+        const an = ac.createAnalyser();
+        an.fftSize = 512;
+        an.smoothingTimeConstant = 0.82;
+        ac.createMediaStreamSource(s).connect(an);
+        analyser.current = an;
       } catch {
-        /* meter is optional */
+        /* waveform is optional */
       }
       startedAt.current = Date.now();
       setElapsed(0);
+      tick.current = window.setInterval(() => {
+        const el = Date.now() - startedAt.current;
+        setElapsed(el);
+        if (el >= MAX_MS) r.stop();
+      }, 250);
       r.start(250);
       setState('recording');
     } catch (e) {
@@ -117,5 +114,5 @@ export function useRecorder() {
     setState('idle');
   }, []);
 
-  return { state, error, elapsed, level, blob, duration, start, stop, reset, maxMs: MAX_MS };
+  return { state, error, elapsed, blob, duration, start, stop, reset, analyser, maxMs: MAX_MS };
 }

@@ -2,49 +2,57 @@ import { useEffect } from 'react';
 import { DataProvider, useData } from './lib/store';
 import { useRoute } from './lib/router';
 import { checkReminderNow, registerPeriodic, scheduleInPage } from './lib/reminder';
-import { ToastProvider } from './components/ui';
+import { ErrorState, LoadingScreen, SheetProvider, ToastProvider } from './components/ui';
 import Home from './screens/Home';
 import Flow from './screens/Flow';
 import Complete from './screens/Complete';
 import Journal from './screens/Journal';
 import DayView from './screens/DayView';
 import Settings from './screens/Settings';
+import Prayers from './screens/Prayers';
 import Prayer from './screens/Prayer';
 
 function Screens() {
   const route = useRoute();
-  const { settings, ready } = useData();
+  const { settings, ready, error, reload } = useData();
+
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [route]);
 
   useEffect(() => {
-    window.scrollTo({ top: 0 });
-  }, [route]);
-
-  // Keep the in-page reminder armed and the background check registered.
-  useEffect(() => {
-    if (!ready) return;
+    if (!ready || error) return;
     scheduleInPage(settings.reminderEnabled, settings.reminderTime);
     if (settings.reminderEnabled) {
       registerPeriodic();
       checkReminderNow();
     }
-  }, [ready, settings.reminderEnabled, settings.reminderTime]);
+  }, [ready, error, settings.reminderEnabled, settings.reminderTime]);
 
-  switch (route.name) {
-    case 'flow': return <Flow index={route.index} />;
-    case 'complete': return <Complete />;
-    case 'journal': return <Journal />;
-    case 'day': return <DayView date={route.date} />;
-    case 'settings': return <Settings />;
-    case 'prayer': return <Prayer id={route.id} />;
-    default: return <Home />;
-  }
+  if (!ready) return <LoadingScreen />;
+  if (error) return <ErrorState title="היומן לא נפתח" body={error} onRetry={reload} />;
+
+  const key = route.name === 'flow' ? 'flow' : JSON.stringify(route);
+  const screen = (() => {
+    switch (route.name) {
+      case 'flow': return <Flow index={route.index} />;
+      case 'complete': return <Complete />;
+      case 'journal': return <Journal />;
+      case 'day': return <DayView date={route.date} />;
+      case 'settings': return <Settings />;
+      case 'prayers': return <Prayers />;
+      case 'prayer': return <Prayer id={route.id} />;
+      default: return <Home />;
+    }
+  })();
+  return <div key={key}>{screen}</div>;
 }
 
 export default function App() {
   return (
     <DataProvider>
       <ToastProvider>
-        <Screens />
+        <SheetProvider>
+          <Screens />
+        </SheetProvider>
       </ToastProvider>
     </DataProvider>
   );

@@ -3,8 +3,8 @@ import { useData } from '../lib/store';
 import { type Day, SLOTS, filledCount, getDay } from '../lib/db';
 import { go } from '../lib/router';
 import { gregorianLong, hebrewDate } from '../lib/date';
-import { AudioPlayer, CheckCircle, Ornament, TopBar } from '../components/ui';
-import { IconArrowLeft, IconArrowRight, IconPen } from '../components/icons';
+import { AudioPlayer, EmptyState, Ornament, Skeleton, TenMarks, TopBar, two } from '../components/ui';
+import { IconBack, IconForward, IconPen } from '../components/icons';
 
 export default function DayView({ date }: { date: string }) {
   const { today, day: todayDay, days } = useData();
@@ -12,7 +12,7 @@ export default function DayView({ date }: { date: string }) {
 
   useEffect(() => {
     if (date === today) setDay(todayDay);
-    else getDay(date).then((d) => setDay(d ?? null));
+    else getDay(date).then((d) => setDay(d ?? null), () => setDay(null));
   }, [date, today, todayDay]);
 
   const isToday = date === today;
@@ -22,65 +22,56 @@ export default function DayView({ date }: { date: string }) {
   const older = idx >= 0 && idx < days.length - 1 ? days[idx + 1].date : null;
 
   return (
-    <div className="pb-12">
-      <TopBar onBack={() => go(isToday ? '' : 'journal', true)} title={isToday ? 'התודות של היום' : 'יומן התודות'} />
-      <main className="mx-auto max-w-xl px-5">
-        <header key={date} className="animate-fade-up pt-4 text-center">
-          <p className="label">{hebrewDate(date)}</p>
-          <h1 className="mt-1 font-serif text-[26px] text-ink">{gregorianLong(date)}</h1>
-          <p className="mt-2 text-[15px] text-ink-soft">
-            {n === SLOTS ? 'עשר תודות הושלמו 🤍' : `${n} מתוך 10 תודות`}
-          </p>
-          <Ornament className="mt-4" />
+    <div className="animate-fade min-h-dvh pb-12">
+      <TopBar onBack={() => go(isToday ? '' : 'journal', true)} title="יומן ההודיה" />
+      <main className="mx-auto max-w-xl px-6">
+        <header key={date} className="animate-enter pt-6 text-center">
+          <p className="eyebrow">{hebrewDate(date)}</p>
+          <h1 className="mt-2 text-title font-light tracking-tight text-charcoal">{isToday ? 'התודות של היום' : gregorianLong(date)}</h1>
+          {isToday && <p className="mt-1 text-caption text-muted">{gregorianLong(date)}</p>}
+          <div className="mt-5 flex items-center justify-center gap-3">
+            <TenMarks filled={(day?.items ?? Array(SLOTS).fill(null)).map(Boolean)} size={7} />
+            <span className="text-micro tabular-nums text-muted">{n === SLOTS ? 'עשר תודות' : `${n} / 10`}</span>
+          </div>
+          <Ornament className="mt-8" />
         </header>
 
-        {day === undefined ? null : n === 0 ? (
-          <p className="mt-10 text-center text-ink-faint">אין תודות שמורות ביום הזה.</p>
+        {day === undefined ? (
+          <div className="mt-8 space-y-6">{[0, 1, 2].map((k) => <Skeleton key={k} className="h-14 w-full" />)}</div>
+        ) : n === 0 ? (
+          <EmptyState title="אין הודיות ביום הזה" />
         ) : (
-          <ol className="mt-6 space-y-3">
-            {Array.from({ length: SLOTS }, (_, i) => {
-              const it = day?.items[i];
-              if (!it) return null;
-              return (
-                <li key={i} className="card animate-fade-up p-4" style={{ animationDelay: `${i * 50}ms` }}>
-                  <div className="flex items-start gap-3">
-                    <CheckCircle size={28} />
-                    <div className="min-w-0 flex-1">
-                      <div className="mb-1 flex items-center justify-between">
-                        <span className="text-[12px] font-semibold text-gold-600">הודיה {i + 1}</span>
-                        {isToday && (
-                          <button onClick={() => go('flow/' + (i + 1))} className="flex items-center gap-1 rounded-full px-2 py-1 text-[13px] text-ink-faint hover:bg-sand-100" aria-label={`עריכת הודיה ${i + 1}`}>
-                            <IconPen size={15} /> עריכה
-                          </button>
-                        )}
-                      </div>
-                      {it.kind === 'text' ? (
-                        <p className="whitespace-pre-wrap font-serif text-[18px] leading-relaxed text-ink">{it.text}</p>
-                      ) : (
-                        <AudioPlayer audioId={it.audioId} durationMs={it.durationMs} />
-                      )}
-                    </div>
+          <ol className="mt-4">
+            {day!.items.map((it, i) =>
+              it ? (
+                <li key={i} className="animate-enter border-b border-line py-6 last:border-b-0" style={{ animationDelay: `${i * 40}ms` }}>
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="text-micro tabular-nums text-gold-ink">{two(i + 1)}</span>
+                    {isToday && (
+                      <button onClick={() => go('flow/' + (i + 1))} className="btn-text -my-2 text-micro" aria-label={`עריכת הודיה ${i + 1}`}>
+                        <IconPen size={15} /> עריכה
+                      </button>
+                    )}
                   </div>
+                  {it.kind === 'text'
+                    ? <p className="whitespace-pre-wrap font-serif text-[1.25rem] leading-[1.7] text-charcoal">{it.text}</p>
+                    : <AudioPlayer audioId={it.audioId} durationMs={it.durationMs} />}
                 </li>
-              );
-            })}
+              ) : null,
+            )}
           </ol>
         )}
 
         {isToday && n < SLOTS && (
           <div className="mt-8 text-center">
-            <button className="btn-primary" onClick={() => go('flow/')}>ממשיכים להודות</button>
+            <button className="btn-primary" onClick={() => go('flow/')}>ממשיכים מאיפה שעצרנו</button>
           </div>
         )}
 
         {(newer || older) && (
-          <nav className="mt-10 flex items-center justify-between text-[15px] font-semibold text-ink-soft">
-            <button disabled={!newer} onClick={() => newer && go('day/' + newer, true)} className="flex items-center gap-1 rounded-full px-3 py-2 disabled:opacity-30">
-              <IconArrowRight size={18} /> יום מאוחר יותר
-            </button>
-            <button disabled={!older} onClick={() => older && go('day/' + older, true)} className="flex items-center gap-1 rounded-full px-3 py-2 disabled:opacity-30">
-              יום קודם <IconArrowLeft size={18} />
-            </button>
+          <nav className="mt-12 flex items-center justify-between border-t border-line pt-4" aria-label="מעבר בין ימים">
+            <button className="btn-text" disabled={!newer} onClick={() => newer && go('day/' + newer, true)}><IconBack size={18} /> יום מאוחר יותר</button>
+            <button className="btn-text" disabled={!older} onClick={() => older && go('day/' + older, true)}>יום קודם <IconForward size={18} /></button>
           </nav>
         )}
       </main>

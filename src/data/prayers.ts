@@ -1,13 +1,15 @@
 // Texts sourced from Sefaria (public domain/CC): Psalms 'Tanach with Nikkud'; Nishmat from Siddur Sefard 'Torat Emet 357'.
 // ⟨…⟩ marks bracketed variant words as they appear in the siddur.
 export interface PrayerSection { note?: string; paras: string[] }
-export interface Prayer { id: string; title: string; subtitle: string; source: string; sections: PrayerSection[] }
+export interface Prayer { id: string; title: string; subtitle: string; source: string; mark: string; description: string; sections: PrayerSection[] }
 
 export const PRAYERS: Prayer[] = [
   {
     "id": "mizmor",
     "title": "מִזְמוֹר לְתוֹדָה",
     "subtitle": "תהילים פרק ק׳",
+    "mark": "ק",
+    "description": "חמישה פסוקים של שמחה והודיה, שנאמרו בבית המקדש עם קרבן התודה.",
     "source": "תהילים ק׳ · נוסח תנ״ך מנוקד",
     "sections": [
       {
@@ -25,6 +27,8 @@ export const PRAYERS: Prayer[] = [
     "id": "nishmat",
     "title": "נִשְׁמַת כָּל חַי",
     "subtitle": "מתוך תפילת שחרית של שבת",
+    "mark": "נ",
+    "description": "„ואילו פינו מלא שירה כים…” שירת ההודיה על כל נשימה ונשימה.",
     "source": "נוסח ספרד · סידור תורת אמת",
     "sections": [
       {

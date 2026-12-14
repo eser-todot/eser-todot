@@ -1,31 +1,41 @@
 import type { SVGProps } from 'react';
 
 type P = SVGProps<SVGSVGElement> & { size?: number };
-const base = (size = 22) => ({ width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const });
+const base = (size = 22) => ({
+  width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+  strokeWidth: 1.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true,
+});
+const I = (d: React.ReactNode) => ({ size, ...p }: P) => <svg {...base(size)} {...p}>{d}</svg>;
 
-export const IconCheck = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M5 12.5l4.2 4.2L19 7" /></svg>;
-export const IconMic = ({ size, ...p }: P) => <svg {...base(size)} {...p}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" /></svg>;
-export const IconPen = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z" /><path d="M13.5 6.5l4 4" /></svg>;
-export const IconStop = ({ size, ...p }: P) => <svg {...base(size)} {...p}><rect x="7" y="7" width="10" height="10" rx="2.5" fill="currentColor" stroke="none" /></svg>;
-export const IconPlay = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none" /></svg>;
-export const IconPause = ({ size, ...p }: P) => <svg {...base(size)} {...p}><rect x="7" y="5.5" width="3.5" height="13" rx="1.2" fill="currentColor" stroke="none" /><rect x="13.5" y="5.5" width="3.5" height="13" rx="1.2" fill="currentColor" stroke="none" /></svg>;
-export const IconTrash = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M4.5 7h15M10 11v6M14 11v6M6 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5h6V7" /></svg>;
-export const IconRedo = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5" /><path d="M4 4v4.5h4.5" /></svg>;
-export const IconHome = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z" /></svg>;
-export const IconBook = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M5 4.5h10.5A3.5 3.5 0 0 1 19 8v11.5H8.5A3.5 3.5 0 0 1 5 16z" /><path d="M5 16a3.5 3.5 0 0 1 3.5-3.5H19M9 8h6" /></svg>;
-export const IconSettings = ({ size, ...p }: P) => <svg {...base(size)} {...p}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>;
-export const IconArrowRight = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
-export const IconArrowLeft = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M19 12H5M11 6l-6 6 6 6" /></svg>;
-export const IconChevronLeft = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M14.5 6l-6 6 6 6" /></svg>;
-export const IconCopy = ({ size, ...p }: P) => <svg {...base(size)} {...p}><rect x="8.5" y="8.5" width="11" height="11" rx="2.5" /><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5" /></svg>;
-export const IconBell = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></svg>;
-export const IconDownload = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" /></svg>;
-export const IconUpload = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M12 15.5v-11M7 9l5-5 5 5M5 19.5h14" /></svg>;
-export const IconCalendar = ({ size, ...p }: P) => <svg {...base(size)} {...p}><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" /></svg>;
-export const IconLock = ({ size, ...p }: P) => <svg {...base(size)} {...p}><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg>;
-export const IconPhone = ({ size, ...p }: P) => <svg {...base(size)} {...p}><rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M11 17.5h2" /></svg>;
-export const IconMinus = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M6 12h12" /></svg>;
-export const IconPlus = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M12 6v12M6 12h12" /></svg>;
-export const IconSparkle = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M12 3.5c.6 3.9 2.6 5.9 6.5 6.5-3.9.6-5.9 2.6-6.5 6.5-.6-3.9-2.6-5.9-6.5-6.5 3.9-.6 5.9-2.6 6.5-6.5zM18.5 15.5c.25 1.5 1 2.25 2.5 2.5-1.5.25-2.25 1-2.5 2.5-.25-1.5-1-2.25-2.5-2.5 1.5-.25 2.25-1 2.5-2.5z" /></svg>;
-export const IconScroll = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M7 4.5h11a2 2 0 0 1 2 2v1H9M7 4.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h9.5a2 2 0 0 0 2-2v-10M7 4.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2M12 11h3.5M12 14.5h3.5" /></svg>;
-export const IconCandle = ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M12 3c1.5 1.7 2 2.9 2 3.8A2 2 0 0 1 12 9a2 2 0 0 1-2-2.2c0-.9.6-2.1 2-3.8z" /><rect x="9" y="11" width="6" height="9.5" rx="1.2" /><path d="M6.5 20.5h11" /></svg>;
+/* Navigation */
+export const IconHome = I(<><path d="M4.5 10.2 12 4.5l7.5 5.7v8.3a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z" /><path d="M10 19.5v-5h4v5" /></>);
+export const IconJournal = I(<><path d="M6 4.5h11.5a1 1 0 0 1 1 1v14H7a2 2 0 0 1-2-2v-12a1 1 0 0 1 1-1z" /><path d="M5 17.5a2 2 0 0 1 2-2h11.5M9 8.5h6" /></>);
+export const IconPrayer = I(<><path d="M12 3.5c.5 3 2 4.5 5 5-3 .5-4.5 2-5 5-.5-3-2-4.5-5-5 3-.5 4.5-2 5-5z" /><path d="M5.5 20.5h13" /><path d="M8 17h8" /></>);
+export const IconSettings = I(<><path d="M5 7h8M17 7h2M5 17h2M11 17h8" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>);
+
+/* Actions */
+export const IconPen = I(<><path d="M5 19l1-4L15.5 5.5a2.1 2.1 0 0 1 3 3L9 18z" /><path d="M13.5 7.5l3 3" /></>);
+export const IconMic = I(<><rect x="9" y="3.5" width="6" height="11" rx="3" /><path d="M6 11.5a6 6 0 0 0 12 0M12 17.5v3" /></>);
+export const IconStop = I(<rect x="7.5" y="7.5" width="9" height="9" rx="2" fill="currentColor" stroke="none" />);
+export const IconPlay = I(<path d="M8.5 6.2v11.6a.6.6 0 0 0 .9.5l9.3-5.8a.6.6 0 0 0 0-1L9.4 5.7a.6.6 0 0 0-.9.5z" fill="currentColor" stroke="none" />);
+export const IconPause = I(<><rect x="7.5" y="6" width="3" height="12" rx="1" fill="currentColor" stroke="none" /><rect x="13.5" y="6" width="3" height="12" rx="1" fill="currentColor" stroke="none" /></>);
+export const IconRedo = I(<><path d="M5 12a7 7 0 1 0 2.1-5" /><path d="M5 4.5V8h3.5" /></>);
+export const IconTrash = I(<path d="M5 7h14M10 11v5.5M14 11v5.5M6.5 7l.8 11.6a1 1 0 0 0 1 .9h7.4a1 1 0 0 0 1-.9L17.5 7M9.5 7V5h5v2" />);
+export const IconClose = I(<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />);
+export const IconBack = I(<path d="M9.5 5.5 16 12l-6.5 6.5" />);          /* RTL back = points right */
+export const IconChevron = I(<path d="M14.5 6 8.5 12l6 6" />);            /* RTL forward = points left */
+export const IconForward = I(<path d="M14.5 5.5 8 12l6.5 6.5" />);
+export const IconCopy = I(<><rect x="8.5" y="8.5" width="11" height="11" rx="2" /><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5" /></>);
+export const IconSearch = I(<><circle cx="11" cy="11" r="6" /><path d="m19.5 19.5-4.2-4.2" /></>);
+export const IconBell = I(<><path d="M6.5 16V11a5.5 5.5 0 1 1 11 0v5l1.5 2h-14z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></>);
+export const IconDownload = I(<path d="M12 4.5v10.5M7.5 10.5 12 15l4.5-4.5M5 19.5h14" />);
+export const IconUpload = I(<path d="M12 15V4.5M7.5 9 12 4.5 16.5 9M5 19.5h14" />);
+export const IconShare = I(<><path d="M12 15V4.5M8 8.5l4-4 4 4" /><path d="M6.5 11.5H6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1h-.5" /></>);
+export const IconCalendar = I(<><rect x="4.5" y="5.5" width="15" height="14" rx="2" /><path d="M4.5 10h15M8.5 3.5v4M15.5 3.5v4" /></>);
+export const IconLock = I(<><rect x="5.5" y="10.5" width="13" height="9.5" rx="2" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></>);
+export const IconPhone = I(<><rect x="7" y="3.5" width="10" height="17" rx="2.5" /><path d="M11 17.5h2" /></>);
+export const IconText = I(<path d="M5 7V5.5h14V7M12 5.5v13M9.5 18.5h5" />);
+export const IconInfo = I(<><circle cx="12" cy="12" r="8" /><path d="M12 11v5M12 8h.01" /></>);
+export const IconCheck = ({ size = 22, ...p }: P) => (
+  <svg {...base(size)} strokeWidth={1.8} {...p}><path d="M5.5 12.5l4 4 9-9.5" /></svg>
+);
