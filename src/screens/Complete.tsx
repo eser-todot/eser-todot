@@ -51,7 +51,7 @@ export default function Complete() {
         <Ornament className="animate-fade-up mt-6 [animation-delay:1.5s]" />
         <p className="animate-fade-up mx-auto mt-6 max-w-sm font-serif text-[20px] leading-relaxed text-ink-soft [animation-delay:1.7s]">
           {complete
-            ? 'עצרת היום לראות את הטוב. יהי רצון שתמיד נזכה לראות את חסדיו.'
+            ? 'עצרנו היום לראות את הטוב. יהי רצון שתמיד נזכה לראות את חסדיו.'
             : `נשמרו ${filledCount(day)} מתוך 10 תודות. אפשר להמשיך בכל רגע.`}
         </p>
 

@@ -129,13 +129,13 @@ export default function Settings() {
               <StatusLine ok={perm === 'granted'}>
                 {perm === 'granted' ? 'הרשאת התראות ניתנה' : perm === 'denied'
                   ? 'ההתראות חסומות. כדי לאפשר: הגדרות הדפדפן ← הגדרות אתר ← התראות ← אישור לאתר זה.'
-                  : perm === 'unsupported' ? 'הדפדפן הזה אינו תומך בהתראות.' : 'נדרשת הרשאת התראות — הפעילי שוב את המתג כדי לאשר.'}
+                  : perm === 'unsupported' ? 'הדפדפן הזה אינו תומך בהתראות.' : 'נדרשת הרשאת התראות — יש להפעיל שוב את המתג כדי לאשר.'}
               </StatusLine>
               {perm === 'granted' && (
                 <StatusLine ok={!!support?.standalone && !!support?.periodicSync}>
                   {support?.standalone && support?.periodicSync
                     ? 'האפליקציה מותקנת ותוכל לבדוק ברקע גם כשהיא סגורה.'
-                    : 'כדי שהתזכורת תגיע גם כשהאפליקציה סגורה — התקיני אותה למסך הבית (ראי למטה).'}
+                    : 'כדי שהתזכורת תגיע גם כשהאפליקציה סגורה — יש להתקין אותה למסך הבית (הסבר למטה).'}
                 </StatusLine>
               )}
               {perm === 'granted' && (

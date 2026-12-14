@@ -10,13 +10,13 @@ import { IconArrowLeft, IconArrowRight, IconMic, IconPen, IconRedo, IconStop, Ic
 const PROMPTS = [
   'מי האדם שהאיר לך את היום?',
   'איזה רגע קטן גרם לך לחייך?',
-  'על מה בגוף שלך את מודה היום?',
+  'על מה בגוף אפשר להודות היום?',
   'במה הצלחת להתמודד היום, אפילו קצת?',
-  'איזה דבר פשוט בבית שלך את אוהבת?',
+  'איזה דבר פשוט בבית משמח אותך?',
   'איזו מילה טובה שמעת או אמרת היום?',
   'מה למדת היום?',
   'איזה קושי התברר כטובה?',
-  'על איזה מאכל, ריח או צליל את מודה?',
+  'על איזה מאכל, ריח או צליל אפשר להודות?',
   'למי היית רוצה להגיד תודה?',
 ];
 
@@ -111,7 +111,7 @@ export default function Flow({ index: routeIndex }: { index: number }) {
       }
     } catch (e) {
       console.error(e);
-      toast('לא הצלחנו לשמור. נסי שוב.');
+      toast('לא הצלחנו לשמור. אפשר לנסות שוב.');
     } finally {
       setSaving(false);
     }
@@ -131,14 +131,14 @@ export default function Flow({ index: routeIndex }: { index: number }) {
 
         <section key={index} className="animate-fade-up mt-7 text-center">
           <p className="label">הודיה {index + 1} מתוך 10</p>
-          <h1 className="mt-2 font-serif text-[28px] leading-tight text-ink">על מה את רוצה להודות היום?</h1>
+          <h1 className="mt-2 font-serif text-[28px] leading-tight text-ink">על מה נודה היום?</h1>
           <div className="mt-2 min-h-6">
             {prompt ? (
               <p className="animate-fade text-[15px] text-sage-600">{prompt}</p>
             ) : (
               <button className="text-[14px] text-ink-faint underline decoration-sand-300 underline-offset-4"
                 onClick={() => setPrompt(PROMPTS[Math.floor(Math.random() * PROMPTS.length)])}>
-                צריכה השראה?
+                רעיון להשראה?
               </button>
             )}
           </div>
@@ -187,7 +187,7 @@ export default function Flow({ index: routeIndex }: { index: number }) {
 
         <div className="mt-6 flex flex-col items-center gap-4">
           <button onClick={save} disabled={!canSave} className="btn-primary w-full max-w-sm">
-            {saving ? 'שומרת…' : isEdit ? 'שומרת את השינויים' : 'שומרת את ההודיה'}
+            {saving ? 'שומרים…' : isEdit ? 'שמירת השינויים' : 'שמירת ההודיה'}
           </button>
           <div className="flex w-full max-w-sm items-center justify-between text-[15px] font-semibold text-ink-soft">
             <button onClick={() => navigate(index - 1)} disabled={index === 0} className="flex items-center gap-1 rounded-full px-3 py-2 disabled:opacity-30">
@@ -223,7 +223,7 @@ function Recorder({ rec, onCancelReRecord }: { rec: ReturnType<typeof useRecorde
   if (rec.state === 'recorded' && rec.blob) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-5 py-6">
-        <p className="font-serif text-lg text-ink">האזיני להקלטה לפני השמירה</p>
+        <p className="font-serif text-lg text-ink">אפשר להאזין להקלטה לפני השמירה</p>
         <div className="w-full"><AudioPlayer blob={rec.blob} durationMs={rec.duration} /></div>
         <button className="btn-ghost text-[15px]" onClick={rec.reset}>
           <IconTrash size={18} /> מחיקה והקלטה מחדש
@@ -252,7 +252,7 @@ function Recorder({ rec, onCancelReRecord }: { rec: ReturnType<typeof useRecorde
         {recording ? formatDuration(rec.elapsed) : ''}
       </p>
       <p className="text-center text-[15px] text-ink-soft">
-        {rec.state === 'requesting' ? 'מבקשת גישה למיקרופון…' : recording ? 'מקליטה… לחצי לעצירה' : 'לחצי על המיקרופון ודברי מהלב'}
+        {rec.state === 'requesting' ? 'מבקשים גישה למיקרופון…' : recording ? 'מקליטים… לחיצה נוספת לעצירה' : 'לוחצים על המיקרופון ומדברים מהלב'}
       </p>
       {rec.error && <p className="rounded-2xl bg-gold-300/20 px-4 py-3 text-center text-[14px] text-gold-600">{rec.error}</p>}
       {onCancelReRecord && !recording && (

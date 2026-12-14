@@ -10,7 +10,7 @@ export const QUOTES = [
   'מוֹדָה אֲנִי לְפָנֶיךָ.',
   'על כל נשימה יש סיבה להודות.',
   'לפעמים צריך לעצור כדי לראות כמה טוב יש.',
-  'היום הזה היה מלא בטובות, בואי נזכור אותן.',
+  'היום הזה היה מלא בטובות, בואו נזכור אותן.',
   'כָּל הַנְּשָׁמָה תְּהַלֵּל יָהּ — על כל נשימה ונשימה.',
   'טוֹב לְהֹדוֹת לַה׳.',
   'מי שמחפש את הטוב — מוצא אותו בכל פינה.',
@@ -78,7 +78,7 @@ export default function Home() {
             <div className="mt-4">
               <ProgressDots filled={day.items.map(Boolean)} onSelect={(i) => go('flow/' + (i + 1))} />
             </div>
-            {done && <p className="mt-5 font-serif text-[17px] text-sage-600">השלמת את עשר התודות של היום 🤍</p>}
+            {done && <p className="mt-5 font-serif text-[17px] text-sage-600">עשר התודות של היום הושלמו 🤍</p>}
             {count > 0 && !done && (
               <p className="mt-5 text-[14px] text-ink-faint">ההתקדמות נשמרה — אפשר להמשיך מהודיה {firstEmpty(day) + 1}</p>
             )}
