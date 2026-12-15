@@ -191,3 +191,6 @@ html[data-spacing='on'] p, html[data-spacing='on'] li, html[data-spacing='on'] .
 /* Screen-reader-only text */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .sr-only-focusable:focus { position: fixed; top: 8px; inset-inline-start: 8px; width: auto; height: auto; clip: auto; z-index: 100; }
+
+/* Programmatic focus targets (page headings after navigation) are not interactive: no ring */
+[tabindex='-1']:focus { outline: none; }
