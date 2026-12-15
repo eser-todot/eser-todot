@@ -86,7 +86,7 @@ export default function Accessibility() {
             </Block>
             <p>
               נתקלת בקושי או שיש הצעה לשיפור? אפשר לפנות אלינו דרך{' '}
-              <a className="text-olive underline underline-offset-4" href="https://github.com/g05556780683-dot/eser-todot/issues" target="_blank" rel="noopener noreferrer">
+              <a className="text-olive underline underline-offset-4" href="https://github.com/eser-todot/eser-todot/issues" target="_blank" rel="noopener noreferrer">
                 עמוד הפניות של הפרויקט
               </a>.
             </p>
