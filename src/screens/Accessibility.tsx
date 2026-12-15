@@ -66,7 +66,7 @@ export default function Accessibility() {
           <h2 id="statement" className="text-heading font-normal text-charcoal">הצהרת נגישות</h2>
           <div className="mt-4 space-y-4 text-caption leading-relaxed text-muted">
             <p>
-              „עשר תודות” נבנתה מתוך מחויבות לאפשר לכל אחד ואחת לעצור ולהודות, בנוחות ובכבוד.
+              „עשר תודות לה׳” נבנתה מתוך מחויבות לאפשר לכל אחד ואחת לעצור ולהודות, בנוחות ובכבוד.
               האפליקציה תוכננה לעמוד בהנחיות הנגישות הבינלאומיות WCAG 2.1 ברמה AA, ובתקן הישראלי 5568 ככל האפשר.
             </p>
             <Block title="מה נעשה באפליקציה">

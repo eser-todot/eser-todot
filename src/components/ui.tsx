@@ -12,7 +12,7 @@ export function Wordmark({ size = 'md' }: { size?: 'md' | 'lg' }) {
   return (
     <div className="flex flex-col items-center">
       <span className={`font-sans font-light tracking-tight text-charcoal ${size === 'lg' ? 'text-[2rem]' : 'text-[1.375rem]'}`}>
-        עשר תודות
+        עשר תודות לה׳
       </span>
       <span className="mt-1 text-micro text-muted">עוצרים. מתבוננים. מודים.</span>
     </div>

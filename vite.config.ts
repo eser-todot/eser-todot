@@ -16,8 +16,8 @@ export default defineConfig({
       injectManifest: { globPatterns: ['**/*.{js,css,html,woff2,png,svg,ico}'] },
       manifest: {
         id: './',
-        name: 'עשר תודות',
-        short_name: 'עשר תודות',
+        name: 'עשר תודות לה׳',
+        short_name: 'עשר תודות לה׳',
         description: 'עוצרים. מתבוננים. מודים. יומן הודיה יומי.',
         lang: 'he',
         dir: 'rtl',

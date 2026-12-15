@@ -200,7 +200,7 @@ export default function Settings() {
       </Group>
 
       <footer className="mt-12 text-center">
-        <p className="font-light text-charcoal">עשר תודות</p>
+        <p className="font-light text-charcoal">עשר תודות לה׳</p>
         <p className="mt-1 text-micro text-muted">עוצרים. מתבוננים. מודים. · גרסה {VERSION}</p>
         <p className="mt-3 text-micro text-muted">יום ההודיה מתחלף ב־04:00, כך שהודיות אחרי חצות נשמרות לערב שעבר.</p>
       </footer>

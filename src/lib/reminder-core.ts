@@ -3,7 +3,7 @@ import { DAY_START_HOUR, keyOf, todayKey } from './date';
 import { SLOTS, getDay, getSettings, putSettings } from './db';
 
 export const REMINDER_TAG = 'daily-reminder';
-export const REMINDER_TITLE = 'עשר תודות';
+export const REMINDER_TITLE = 'עשר תודות לה׳';
 export const REMINDER_BODIES = [
   'הגיע הזמן לעצור לרגע ולהודות על עשר הטובות של היום.',
   'עשר דקות לעצמך ולה׳. התודות שלך מחכות לך.',

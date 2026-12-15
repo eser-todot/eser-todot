@@ -85,7 +85,7 @@ export const canShareFiles = () => {
 
 export async function importBackup(file: File) {
   const data = JSON.parse(await file.text()) as BackupFile;
-  if (data?.app !== 'eser-todot' || !Array.isArray(data.days)) throw new Error('הקובץ אינו גיבוי של עשר תודות.');
+  if (data?.app !== 'eser-todot' || !Array.isArray(data.days)) throw new Error('הקובץ אינו גיבוי של עשר תודות לה׳.');
   for (const a of data.audio ?? []) {
     const rec: AudioRecord = { id: a.id, mime: a.mime, createdAt: a.createdAt, blob: base64ToBlob(a.data, a.mime) };
     await putAudio(rec);
