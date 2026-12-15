@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useData } from '../lib/store';
+import { go } from '../lib/router';
 import { clearAll } from '../lib/db';
 import { REMINDER_BODIES } from '../lib/reminder-core';
 import {
@@ -9,7 +10,7 @@ import {
 import { buildBackup, buildTextJournal, canShareFiles, downloadFile, importBackup, shareFile } from '../lib/backup';
 import { useInstallPrompt } from '../lib/install';
 import { Page, PageTitle, Toggle, useConfirm, useToast } from '../components/ui';
-import { IconBell, IconCalendar, IconCheck, IconChevron, IconDownload, IconInfo, IconLock, IconPhone, IconShare, IconText, IconTrash, IconUpload } from '../components/icons';
+import { IconAccessibility, IconBell, IconCalendar, IconCheck, IconChevron, IconDownload, IconInfo, IconLock, IconPhone, IconShare, IconText, IconTrash, IconUpload } from '../components/icons';
 
 const appUrl = () => location.origin + location.pathname;
 const VERSION = '2.0';
@@ -105,6 +106,10 @@ export default function Settings() {
   return (
     <Page tab="settings">
       <PageTitle title="הגדרות" />
+
+      <Group>
+        <Row icon={<IconAccessibility />} title="נגישות" detail="גודל טקסט, ניגודיות, אנימציות והצהרת נגישות" onClick={() => go('accessibility')} chevron />
+      </Group>
 
       {/* ---------------- Reminder ---------------- */}
       <Group label="תזכורת ערב">

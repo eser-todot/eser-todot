@@ -77,9 +77,9 @@ export function LightRing({ filled, size = 248, animateFrom = 0 }: { filled: boo
 /** Ten-segment golden line. Segments are tappable to jump between gratitudes. */
 export function StepLine({ filled, current, onSelect }: { filled: boolean[]; current: number; onSelect?: (i: number) => void }) {
   return (
-    <div className="flex gap-1.5" role="tablist" aria-label="מעבר בין ההודיות">
+    <div className="flex gap-1.5" role="group" aria-label="מעבר בין ההודיות">
       {filled.map((f, i) => (
-        <button key={i} role="tab" aria-selected={i === current} aria-label={`הודיה ${i + 1}${f ? ', נשמרה' : ''}`}
+        <button key={i} aria-current={i === current ? 'step' : undefined} aria-label={`הודיה ${i + 1}${f ? ', נשמרה' : ', עוד לא נכתבה'}${i === current ? ', ההודיה הנוכחית' : ''}`}
           onClick={() => onSelect?.(i)} className="group flex h-6 flex-1 items-center">
           <span className={`h-[3px] w-full rounded-full transition-all duration-500 ${
             i === current ? 'h-[4px] bg-olive' : f ? 'bg-gold' : 'bg-line group-hover:bg-gold-soft'}`} />
@@ -142,7 +142,7 @@ export function TabBar({ active }: { active: Tab }) {
           const on = t.id === active;
           return (
             <button key={t.id} onClick={() => !on && go(t.path, true)} aria-current={on ? 'page' : undefined}
-              className={`relative flex flex-col items-center justify-center gap-1 text-[11.5px] transition-colors ${on ? 'font-medium text-olive' : 'text-muted'}`}>
+              className={`relative flex flex-col items-center justify-center gap-1 text-[0.72rem] transition-colors ${on ? 'font-medium text-olive' : 'text-muted'}`}>
               <t.icon size={22} strokeWidth={on ? 1.7 : 1.4} />
               {t.label}
               <span className={`absolute top-0 h-[2px] w-6 rounded-full bg-gold transition-opacity ${on ? 'opacity-100' : 'opacity-0'}`} />
@@ -306,11 +306,11 @@ export function AudioPlayer({ audioId, blob, durationMs, seed }: { audioId?: str
   const pct = total ? Math.min(1, t / total) : 0;
   return (
     <div className="flex items-center gap-3">
-      <button onClick={toggle} disabled={!url} aria-label={playing ? 'השהיה' : 'השמעת ההקלטה'}
+      <button onClick={toggle} disabled={!url} aria-label={playing ? 'השהיה' : 'השמעת ההקלטה'} aria-description={`אורך ההקלטה ${formatDuration(durationMs)}`}
         className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-olive text-ivory transition active:scale-95 disabled:opacity-40">
         {playing ? <IconPause size={18} /> : <IconPlay size={18} />}
       </button>
-      <div className="flex h-9 flex-1 cursor-pointer items-center gap-[3px]"
+      <div className="flex h-9 flex-1 cursor-pointer items-center gap-[3px]" aria-hidden
         onClick={(e) => {
           const a = ref.current;
           if (!a || !total) return;

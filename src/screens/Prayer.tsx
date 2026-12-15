@@ -62,7 +62,7 @@ export default function Prayer({ id }: { id: string }) {
           <h1 className="mt-3 font-serif text-[2.25rem] text-charcoal">{prayer.title}</h1>
           <Ornament className="mt-6" />
         </header>
-        <article className="prayer mt-8 text-charcoal" style={{ fontSize: `${21 * scale}px` }}>
+        <article className="prayer mt-8 text-charcoal" style={{ fontSize: `${1.3125 * scale}rem` }}>
           {prayer.sections.map((s, si) => (
             <div key={si} className="mb-6">
               {s.note && <p className="mb-1 font-sans text-[0.62em] font-medium text-gold-ink">{s.note}</p>}

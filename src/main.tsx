@@ -2,6 +2,9 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import './lib/install';
+import { applyA11y, loadA11y } from './lib/a11y';
+
+applyA11y(loadA11y());
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(

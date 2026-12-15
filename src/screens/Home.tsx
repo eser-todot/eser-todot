@@ -3,7 +3,7 @@ import { SLOTS, filledCount, firstEmpty } from '../lib/db';
 import { go } from '../lib/router';
 import { formatDuration, hebrewDate, gregorianLong } from '../lib/date';
 import { LightRing, Page, Wordmark, two } from '../components/ui';
-import { IconChevron, IconMic } from '../components/icons';
+import { IconAccessibility, IconChevron, IconMic } from '../components/icons';
 
 export default function Home() {
   const { day, today } = useData();
@@ -22,8 +22,11 @@ export default function Home() {
 
   return (
     <Page tab="home">
-      <header className="pt-safe animate-fade pt-8">
+      <header className="pt-safe animate-fade relative pt-8">
         <Wordmark />
+        <button onClick={() => go('accessibility')} className="icon-btn absolute end-[-0.5rem] top-[calc(max(env(safe-area-inset-top),12px)+1.25rem)]" aria-label="הגדרות נגישות">
+          <IconAccessibility size={22} />
+        </button>
       </header>
 
       <section className="mt-6 flex flex-col items-center text-center">

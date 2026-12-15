@@ -154,8 +154,8 @@ export default function Flow({ index: routeIndex }: { index: number }) {
                 placeholder="תודה לך ה׳ על..."
                 aria-label={`הודיה ${index + 1}`}
                 dir="rtl"
-                className="ruled min-h-[216px] max-h-[50dvh] w-full resize-none bg-transparent font-serif text-[1.25rem] text-charcoal placeholder:text-faint focus:outline-none"
-                style={{ ['--lh' as string]: '36px', lineHeight: '36px' }}
+                className="ruled min-h-[13.5rem] max-h-[50dvh] w-full resize-none bg-transparent font-serif text-[1.25rem] text-charcoal placeholder:text-faint focus:outline-none"
+                style={{ ['--lh' as string]: '2.25rem', lineHeight: '2.25rem' }}
               />
               {saved?.kind === 'audio' && <p className="mt-3 text-micro text-muted">שמירת טקסט תחליף את ההקלטה של הודיה זו.</p>}
             </>
@@ -173,7 +173,8 @@ export default function Flow({ index: routeIndex }: { index: number }) {
       </main>
 
       <footer className="pb-safe sticky bottom-0 z-10 border-t border-line/70 bg-ivory">
-        <div className="mx-auto flex max-w-xl items-center gap-3 px-6 py-3">
+        <div className="mx-auto flex max-w-xl flex-wrap items-center gap-3 px-6 py-3">
+          <div className="flex min-w-[12.5rem] flex-1">
           <Segmented
             value={mode}
             onChange={(m) => setMode(m)}
@@ -183,7 +184,8 @@ export default function Flow({ index: routeIndex }: { index: number }) {
               { value: 'audio', label: 'הקלטה', icon: <IconMic size={17} /> },
             ]}
           />
-          <button onClick={primary.run} disabled={primary.disabled} className="btn-primary min-h-[52px] flex-[1.3] px-4">{primary.label}</button>
+          </div>
+          <button onClick={primary.run} disabled={primary.disabled} className="btn-primary min-h-[52px] min-w-[8.5rem] flex-[1.3] whitespace-nowrap px-4">{primary.label}</button>
         </div>
       </footer>
 

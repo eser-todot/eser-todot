@@ -39,3 +39,4 @@ export const IconInfo = I(<><circle cx="12" cy="12" r="8" /><path d="M12 11v5M12
 export const IconCheck = ({ size = 22, ...p }: P) => (
   <svg {...base(size)} strokeWidth={1.8} {...p}><path d="M5.5 12.5l4 4 9-9.5" /></svg>
 );
+export const IconAccessibility = I(<><circle cx="12" cy="12" r="9" /><circle cx="12" cy="7.6" r="1.3" fill="currentColor" stroke="none" /><path d="M7.5 10.2 12 11l4.5-.8M12 11v3.2M12 14.2l-2.3 3.8M12 14.2l2.3 3.8" /></>);
